@@ -39,6 +39,12 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         f.write(ENTRY)
     os.chmod(out, 0o644)
+    # Read-back verification: confirm what landed on disk is byte-for-byte
+    # the intended entry, and that the mode is 0644 after chmod.
+    with open(out, "rb") as f:
+        written = f.read()
+    assert written == ENTRY.encode("utf-8"), "read-back mismatch"
+    assert (os.stat(out).st_mode & 0o777) == 0o644, "output mode not 0644"
 
 
 if __name__ == "__main__":
